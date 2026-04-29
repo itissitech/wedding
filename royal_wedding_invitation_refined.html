@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Isabelle & Alexander — Royal Wedding Invitation</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Jost:wght@200;300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --gold: #b8965a;
+        --gold-bright: #d4aa72;
+        --gold-muted: rgba(184, 150, 90, 0.35);
+        --gold-rule: rgba(184, 150, 90, 0.28);
+        --ivory: #fafaf6;
+        --ivory-warm: #f6f3ec;
+        --ivory-deep: #ede8db;
+        --charcoal: #191612;
+        --ink: #2a2520;
+        --ink-mid: #4d463e;
+        --ink-light: #7a7068;
+        --hero-bg: #0c0a07;
+        --wax-red: #9e2a2b;
+        --wax-dark: #6d1a1b;
+      }
+
+      body {
+        background: var(--ivory);
+        color: var(--ink);
+        font-family: "Jost", sans-serif;
+        font-weight: 300;
+        overflow-x: hidden;
+        cursor: default;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* ---------- ENVELOPE / LETTER INTRO (Fullscreen Cover) ---------- */
+      .letter-opening {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3000;
+        background: #1a1612;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        backdrop-filter: blur(0px);
+      }
+
+      /* envelope background texture */
+      .seal {
+        position: relative;
+        width: 250px;
+        height: 250px;
+        margin: 0 auto;
+      }
+
+      .seal-half {
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        top: 50%;
+        margin-top: -125px;
+        object-fit: contain;
+        pointer-events: none;
+        animation: sealPulse 4s ease-in-out infinite;
+      }
+
+      @keyframes sealPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.02);
+        }
+      }
+
+      /* Left panel: image pushed so its RIGHT edge touches the panel's right edge (the seam) */
+      .seal-left {
+        left: calc(100% - 125px);
+        right: 0; /* anchor to the seam */
+        clip-path: inset(
+          0 50% 0 0
+        ); /* show only the right half of the image = left half of seal */
+      }
+
+      /* Right panel: image pushed so its LEFT edge touches the panel's left edge (the seam) */
+      .seal-right {
+        left: -125px; /* anchor to the seam */
+        clip-path: inset(
+          0 0% 0 50%
+        ); /* show only the left half of the image = right half of seal */
+      }
+
+      .letter-opening.open .left {
+        transform: translateX(-120vw); /* fully off screen */
+      }
+
+      .letter-opening.open .right {
+        transform: translateX(120vw); /* fully off screen */
+      }
+
+      .envelope-bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 30% 40%, #2c241e, #c17f1c9f);
+      }
+
+      .envelope-content {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        max-width: 520px;
+        padding: 2rem;
+        border-radius: 4px;
+        animation: softGlow 2.2s infinite alternate;
+      }
+
+      @keyframes softGlow {
+        0% {
+          text-shadow: 0 0 2px rgba(184, 150, 90, 0.3);
+        }
+        100% {
+          text-shadow: 0 0 12px rgba(212, 170, 114, 0.5);
+        }
+      }
+
+      .letter-logo {
+        margin-bottom: 2rem;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(3rem, 9vw, 5rem);
+        font-style: italic;
+        font-weight: 500;
+        color: var(--gold-bright);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, #e4c48b, #b68b40);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      }
+
+      .invitation-label {
+        font-family: "Jost", sans-serif;
+        font-size: 0.65rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: rgba(212, 170, 114, 0.75);
+        margin-top: 2rem;
+        border-top: 1px solid rgba(184, 150, 90, 0.4);
+        display: inline-block;
+        padding-top: 1rem;
+      }
+
+      .open-hint {
+        font-family: "Jost", sans-serif;
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        color: rgba(255, 240, 245, 0.6);
+        margin-top: 2rem;
+        transition: all 0.2s;
+      }
+
+      /* two halves that will split (left & right panels) */
+      .split-half {
+        position: fixed;
+        top: 0;
+        width: 50%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse at 30% 40%,
+          #2c241e,
+          #0c0a07
+        );
+        z-index: 3001;
+        transition: transform 1.8s cubic-bezier(0.19, 1, 0.22, 1);
+        will-change: transform;
+        pointer-events: none;
+        .split-half {
+          backface-visibility: hidden;
+          transform-style: preserve-3d;
+        }
+      }
+      .split-half::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+
+        box-shadow: inset -40px 0 60px rgba(0, 0, 0, 0.45);
+      }
+
+      .split-right::after {
+        box-shadow: inset 40px 0 60px rgba(0, 0, 0, 0.45);
+      }
+
+      .split-left {
+        left: 0;
+        transform: translateX(0%);
+      }
+      .split-right {
+        right: 0;
+        transform: translateX(0%);
+      }
+
+      /* animation states when opening (triggered after click) */
+      .split-left.animate-out {
+        transform: translateX(-100%);
+      }
+      .split-right.animate-out {
+        transform: translateX(100%);
+      }
+
+      body.intro-active {
+        overflow: hidden;
+      }
+      /* main content initially hidden until envelope disappears */
+      .main-content {
+        opacity: 0;
+        transition: opacity 1s ease 0.35s;
+        pointer-events: none;
+      }
+      .main-content.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* we hide the opening container gradually */
+      .letter-opening.fade-out {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.7s ease, visibility 0s 0.7s;
+      }
+
+      /* full wedding styling (unchanged from original but slightly refined) */
+      .hero,
+      .section,
+      .section-band,
+      .closing {
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 0.6s ease, transform 0.5s ease;
+      }
+      .main-content.visible .hero,
+      .main-content.visible .section,
+      .main-content.visible .section-band,
+      .main-content.visible .closing {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      /* preserve staggered reveal inside sections */
+      .hero .hero-content,
+      .hero .scroll-cue {
+        animation: none;
+        opacity: 1;
+      }
+      .hero .hero-eyebrow,
+      .hero .hero-monogram,
+      .hero .hero-names-bar {
+        animation: none;
+        opacity: 1;
+      }
+      /* re-add hero transitions for main flow after letter */
+      .main-content.visible .hero .hero-eyebrow {
+        animation: heroReveal 2s ease 0.3s forwards;
+        opacity: 0;
+      }
+      .main-content.visible .hero .hero-monogram {
+        animation: heroReveal 2s ease 0.5s forwards;
+        opacity: 0;
+      }
+      .main-content.visible .hero .hero-names-bar {
+        animation: heroReveal 2s ease 0.9s forwards;
+        opacity: 0;
+      }
+      .main-content.visible .hero .hero-verse {
+        animation: heroReveal 2s ease 0.7s forwards;
+        opacity: 0;
+      }
+
+      /* ensures the hero background rebuilds properly */
+      .hero {
+        background: var(--hero-bg);
+        min-height: 620px;
+        position: relative;
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(32px);
+        transition: opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* --- original style refinements (inline) from previous design --- */
+      .hero-texture {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+            ellipse 70% 55% at 50% 38%,
+            rgba(60, 45, 20, 0.55) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 100% 100% at 50% 100%,
+            rgba(0, 0, 0, 0.6) 0%,
+            transparent 55%
+          );
+      }
+      .hero-grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.04;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+        background-size: 180px 180px;
+      }
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 0 2.5rem;
+        max-width: 860px;
+        margin: 0 auto;
+      }
+      .hero-eyebrow {
+        display: block;
+        font-family: "Jost", sans-serif;
+        font-weight: 200;
+        font-size: clamp(0.55rem, 1.2vw, 0.68rem);
+        letter-spacing: 0.38em;
+        text-transform: uppercase;
+        color: rgba(184, 150, 90, 0.7);
+        margin-bottom: 2.2rem;
+      }
+      .hero-monogram {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.4rem;
+        margin-bottom: 2.4rem;
+      }
+      .hero-monogram-line {
+        height: 0.5px;
+        width: clamp(50px, 8vw, 90px);
+        background: linear-gradient(90deg, transparent, var(--gold-bright));
+      }
+      .hero-monogram-line.r {
+        background: linear-gradient(90deg, var(--gold-bright), transparent);
+      }
+      .hero-monogram-mark {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+        font-style: italic;
+        color: var(--gold-bright);
+      }
+      .hero-verse {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 300;
+        font-size: clamp(1.15rem, 3vw, 1.7rem);
+        line-height: 1.88;
+        color: rgba(255, 255, 255, 0.82);
+        max-width: 640px;
+        margin: 0 auto 2.8rem;
+      }
+      .hero-names-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.8rem;
+      }
+      .scroll-cue {
+        position: absolute;
+        bottom: 2.8rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.7rem;
+        cursor: pointer;
+      }
+      .scroll-cue-text {
+        font-size: 0.58rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.28);
+      }
+      .scroll-cue-track {
+        width: 1px;
+        height: 44px;
+        overflow: hidden;
+        position: relative;
+      }
+      .scroll-cue-bar {
+        width: 1px;
+        height: 100%;
+        background: linear-gradient(to bottom, var(--gold), transparent);
+        animation: scrollDrop 2.2s ease-in-out infinite;
+      }
+      @keyframes scrollDrop {
+        0% {
+          transform: translateY(-100%);
+          opacity: 0;
+        }
+        40% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+      }
+      @keyframes heroReveal {
+        from {
+          opacity: 0;
+          transform: translateY(28px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* other sections matching original */
+      .rule {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.4rem;
+        margin: 3rem auto;
+      }
+      .rule-line {
+        flex: 1;
+        max-width: 100px;
+        height: 0.5px;
+        background: var(--gold-rule);
+      }
+      .section {
+        padding: 7rem 2rem;
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .section-band {
+        background: var(--ivory-warm);
+        padding: 7rem 2rem;
+      }
+      .section-band-inner {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .section-kicker {
+        display: block;
+        font-family: "Jost", sans-serif;
+        font-weight: 200;
+        font-size: 0.58rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--gold);
+        text-align: center;
+        margin-bottom: 1.1rem;
+      }
+      .section-heading {
+        font-family: "Playfair Display", serif;
+        font-weight: 400;
+        font-size: clamp(2rem, 4.5vw, 3rem);
+        color: var(--charcoal);
+        text-align: center;
+      }
+      .inv-preamble {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 400;
+        font-size: clamp(1.1rem, 2.3vw, 1.3rem);
+        line-height: 2.05;
+        text-align: center;
+        color: var(--ink-mid);
+      }
+      .inv-couple {
+        text-align: center;
+        margin: 2.8rem 0 0.6rem;
+      }
+      .inv-bride,
+      .inv-groom {
+        display: block;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2.6rem, 6.5vw, 4.2rem);
+        font-weight: 400;
+        color: var(--charcoal);
+        line-height: 1.1;
+      }
+      .detail-trio {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.6rem;
+        margin-top: 3.5rem;
+      }
+      .d-card {
+        position: relative;
+        padding: 2.6rem 2rem 2.2rem;
+        background: var(--ivory);
+        text-align: center;
+        border: 0.5px solid rgba(184, 150, 90, 0.25);
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .d-card::before {
+        top: -5px;
+        left: -5px;
+        width: 16px;
+        height: 16px;
+        border-top: 1px solid var(--gold-bright);
+        border-left: 1px solid var(--gold-bright);
+        opacity: 0.6;
+      }
+      .d-card::after {
+        bottom: -5px;
+        right: -5px;
+        width: 16px;
+        height: 16px;
+        border-bottom: 1px solid var(--gold-bright);
+        border-right: 1px solid var(--gold-bright);
+        opacity: 0.6;
+      }
+      .d-card::before,
+      .d-card::after {
+        position: absolute;
+        content: "";
+      }
+      .countdown-frame {
+        max-width: 560px;
+        margin: 4rem auto 0;
+        text-align: center;
+        padding: 2.8rem 2rem;
+        border: 0.5px solid rgba(184, 150, 90, 0.2);
+        background: var(--ivory);
+      }
+      .countdown {
+        display: flex;
+        justify-content: center;
+        gap: clamp(1.2rem, 4vw, 2.8rem);
+      }
+      .cd-num {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2.2rem, 5.5vw, 3.4rem);
+        font-weight: 400;
+        color: var(--charcoal);
+        font-variant-numeric: tabular-nums;
+      }
+      .rsvp-container {
+        max-width: 420px;
+        margin: 4.5rem auto 0;
+        text-align: center;
+      }
+      .rsvp-input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        border-bottom: 0.5px solid rgba(184, 150, 90, 0.4);
+        padding: 0.7rem 0;
+        font-family: "Jost", sans-serif;
+        font-size: 0.78rem;
+        outline: none;
+      }
+      .rsvp-btn {
+        background: transparent;
+        border: 0.5px solid var(--gold);
+        color: var(--gold);
+        font-family: "Jost", sans-serif;
+        font-size: 0.58rem;
+        letter-spacing: 0.3em;
+        padding: 1rem 2.8rem;
+        cursor: pointer;
+        transition: all 0.5s;
+      }
+      .rsvp-btn:hover {
+        background: var(--gold);
+        color: var(--ivory);
+      }
+      .closing {
+        background: var(--charcoal);
+        padding: 7rem 2rem 8rem;
+        text-align: center;
+      }
+      .closing-names {
+        font-family: "Playfair Display", serif;
+        font-weight: 400;
+        font-size: clamp(2.4rem, 6vw, 4rem);
+        color: rgba(255, 255, 255, 0.9);
+      }
+      @media (max-width: 600px) {
+        .section,
+        .section-band {
+          padding: 5rem 1.4rem;
+        }
+        .detail-trio {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Two half panels for the split animation -->
+    <div class="split-half split-left" id="splitLeft">
+      <img src="cachet.svg" class="seal-half seal-left" />
+    </div>
+
+    <div class="split-half split-right" id="splitRight">
+      <img src="cachet.svg" class="seal-half seal-right" />
+    </div>
+
+    <!-- Envelope / Letter opening overlay -->
+    <div class="letter-opening" id="letterOpening">
+      <div class="seam-light"></div>
+      <div class="envelope-bg"></div>
+      <div class="envelope-content">
+        <div class="letter-logo">I & A</div>
+
+        <div class="invitation-label">Royal Wedding Invitation</div>
+
+        <div class="open-hint">Click To Open</div>
+      </div>
+    </div>
+
+    <!-- MAIN WEDDING CONTENT (hidden until envelope opens) -->
+    <div class="main-content" id="mainContent">
+      <div class="hero">
+        <div class="hero-texture"></div>
+        <div class="hero-grain"></div>
+        <svg
+          style="
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.12;
+            pointer-events: none;
+          "
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <circle cx="14%" cy="20%" r="2" fill="#C6A769" />
+          <circle cx="85%" cy="15%" r="1.5" fill="#C6A769" />
+          <circle cx="72%" cy="72%" r="2" fill="#C6A769" />
+          <circle cx="28%" cy="78%" r="1.5" fill="#C6A769" />
+          <circle cx="50%" cy="8%" r="1.2" fill="#C6A769" />
+          <circle cx="92%" cy="50%" r="1.2" fill="#C6A769" />
+        </svg>
+        <div class="hero-content">
+          <span class="hero-eyebrow">The Marriage of</span>
+          <div class="hero-monogram">
+            <div class="hero-monogram-line"></div>
+            <div class="hero-monogram-mark">I &amp; A</div>
+            <div class="hero-monogram-line r"></div>
+          </div>
+          <p class="hero-verse">
+            In the quiet grace of destiny,<br />two lives became one story…<br /><em
+              >and one story, a forever.</em
+            >
+          </p>
+          <div class="hero-names-bar">
+            <span class="hero-name">Isabelle</span
+            ><span class="hero-amp">&amp;</span
+            ><span class="hero-name">Alexander</span>
+          </div>
+        </div>
+        <div
+          class="scroll-cue"
+          onclick="document.getElementById('inv').scrollIntoView({behavior:'smooth'})"
+        >
+          <span class="scroll-cue-text">Begin</span>
+          <div class="scroll-cue-track"><div class="scroll-cue-bar"></div></div>
+        </div>
+      </div>
+
+      <section class="section" id="inv">
+        <div class="reveal">
+          <span class="section-kicker">You Are Cordially Invited</span>
+          <h1 class="section-heading"><em>A Royal Celebration</em></h1>
+        </div>
+        <div class="rule wide reveal reveal-delay-1">
+          <div class="rule-line"></div>
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path
+              d="M11 2 L12.8 8.5 L19.5 8.5 L14.2 12.5 L16.2 19 L11 15 L5.8 19 L7.8 12.5 L2.5 8.5 L9.2 8.5 Z"
+              stroke="#B8965A"
+              stroke-width="0.7"
+              fill="none"
+            />
+          </svg>
+          <div class="rule-line"></div>
+        </div>
+        <p class="inv-preamble reveal reveal-delay-2">
+          With great joy and honour, together with their families,
+        </p>
+        <div class="inv-couple reveal reveal-delay-3">
+          <span class="inv-bride"><em>Isabelle</em> Fontaine</span
+          ><span class="inv-amp">&amp;</span
+          ><span class="inv-groom"><em>Alexander</em> Whitmore</span>
+        </div>
+        <div class="rule narrow reveal reveal-delay-4">
+          <div class="rule-line"></div>
+          <div class="rule-icon">◆</div>
+          <div class="rule-line"></div>
+        </div>
+        <p class="inv-preamble reveal reveal-delay-4">
+          request the pleasure of your company<br />as they unite in holy
+          matrimony.
+        </p>
+        <p class="inv-tagline reveal reveal-delay-4">
+          Join us for an evening of elegance, celebration, and timeless love<br />as
+          we begin our forever.
+        </p>
+      </section>
+
+      <div class="section-band">
+        <div class="section-band-inner">
+          <div class="reveal">
+            <span class="section-kicker">The Occasion</span>
+            <h2 class="section-heading">Details of the Ceremony</h2>
+          </div>
+          <div class="rule wide reveal reveal-delay-1">
+            <div class="rule-line"></div>
+            <svg width="20" height="12" viewBox="0 0 20 12" fill="none">
+              <path
+                d="M1 6 Q5 1 10 6 Q15 11 19 6"
+                stroke="#B8965A"
+                stroke-width="0.7"
+                fill="none"
+              />
+            </svg>
+            <div class="rule-line"></div>
+          </div>
+          <div class="detail-trio">
+            <div class="d-card reveal">
+              <svg
+                class="d-icon"
+                width="26"
+                height="26"
+                viewBox="0 0 26 26"
+                fill="none"
+              >
+                <rect
+                  x="2"
+                  y="5"
+                  width="22"
+                  height="19"
+                  rx="0.5"
+                  stroke="#B8965A"
+                  stroke-width="0.7"
+                />
+                <line
+                  x1="2"
+                  y1="10"
+                  x2="24"
+                  y2="10"
+                  stroke="#B8965A"
+                  stroke-width="0.7"
+                />
+                <line
+                  x1="7.5"
+                  y1="2"
+                  x2="7.5"
+                  y2="7"
+                  stroke="#B8965A"
+                  stroke-width="0.7"
+                />
+                <line
+                  x1="18.5"
+                  y1="2"
+                  x2="18.5"
+                  y2="7"
+                  stroke="#B8965A"
+                  stroke-width="0.7"
+                />
+                <rect
+                  x="10"
+                  y="14"
+                  width="6"
+                  height="5"
+                  rx="0.3"
+                  stroke="#B8965A"
+                  stroke-width="0.5"
+                  fill="none"
+                /></svg
+              ><span class="d-kicker">Date &amp; Time</span>
+              <p class="d-main">
+                Saturday<br />the Twentieth of July<br />Two Thousand &amp;
+                Twenty-Six
+              </p>
+              <span class="d-sub">At Six O'Clock in the Evening</span>
+            </div>
+            <div class="d-card reveal">
+              <svg
+                class="d-icon"
+                width="24"
+                height="28"
+                viewBox="0 0 24 28"
+                fill="none"
+              >
+                <path
+                  d="M12 2C7.58 2 4 5.58 4 10c0 6.5 8 16 8 16s8-9.5 8-16c0-4.42-3.58-8-8-8z"
+                  stroke="#B8965A"
+                  stroke-width="0.7"
+                  fill="none"
+                />
+                <circle
+                  cx="12"
+                  cy="10"
+                  r="2.8"
+                  stroke="#B8965A"
+                  stroke-width="0.7"
+                  fill="none"
+                /></svg
+              ><span class="d-kicker">Venue</span>
+              <p class="d-main">The Grand Palais<br />Versailles, France</p>
+              <span class="d-sub">A setting of elegance &amp; grandeur</span>
+            </div>
+            <div class="d-card reveal">
+              <svg
+                class="d-icon"
+                width="24"
+                height="28"
+                viewBox="0 0 24 28"
+                fill="none"
+              >
+                <path
+                  d="M8 3L5.5 7 5 25 19 25 18.5 7 16 3"
+                  stroke="#B8965A"
+                  stroke-width="0.7"
+                  fill="none"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8 3 Q12 7 16 3"
+                  stroke="#B8965A"
+                  stroke-width="0.7"
+                  fill="none"
+                />
+                <line
+                  x1="12"
+                  y1="7"
+                  x2="12"
+                  y2="25"
+                  stroke="#B8965A"
+                  stroke-width="0.5"
+                  stroke-dasharray="1.5 2"
+                /></svg
+              ><span class="d-kicker">Dress Code</span>
+              <p class="d-main">Black Tie<br />Formal Attire</p>
+              <span class="d-sub">An evening of refined elegance</span>
+            </div>
+          </div>
+          <div class="countdown-frame reveal">
+            <span class="countdown-eyebrow">Counting Down to Forever</span>
+            <div class="countdown">
+              <div class="cd-unit">
+                <span class="cd-num" id="cd-d">—</span
+                ><span class="cd-label">Days</span>
+              </div>
+              <span class="cd-sep">·</span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cd-h">—</span
+                ><span class="cd-label">Hours</span>
+              </div>
+              <span class="cd-sep">·</span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cd-m">—</span
+                ><span class="cd-label">Minutes</span>
+              </div>
+              <span class="cd-sep">·</span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cd-s">—</span
+                ><span class="cd-label">Seconds</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="reveal">
+          <span class="section-kicker">Your Presence</span>
+          <h2 class="section-heading"><em>Kindly Reply</em></h2>
+        </div>
+        <div class="rsvp-container reveal">
+          <p class="rsvp-heading">We await your response</p>
+          <p class="rsvp-sub">Please reply by the 15th of June, 2026</p>
+          <div id="rsvp-form">
+            <div class="rsvp-field">
+              <input
+                class="rsvp-input"
+                type="text"
+                placeholder="Your Full Name"
+                id="rname"
+              />
+            </div>
+            <div class="rsvp-field">
+              <input
+                class="rsvp-input"
+                type="email"
+                placeholder="Email Address"
+                id="remail"
+              />
+            </div>
+            <div class="rsvp-choices">
+              <label class="rsvp-choice"
+                ><input type="radio" name="att" value="yes" checked /> Joyfully
+                Accepts</label
+              ><label class="rsvp-choice"
+                ><input type="radio" name="att" value="no" /> Regretfully
+                Declines</label
+              >
+            </div>
+            <button class="rsvp-btn" id="rsvpBtn">Send My Reply</button>
+          </div>
+          <div class="rsvp-confirm" id="rsvp-ok">
+            Your presence is a treasured gift.<br />We look forward to
+            celebrating with you.
+          </div>
+        </div>
+      </section>
+
+      <div class="closing">
+        <div class="closing-inner reveal">
+          <span class="closing-eyebrow">Until We Meet</span>
+          <div class="closing-seal">
+            <div class="closing-seal-line"></div>
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+              <path
+                d="M17 3 L20 13 L31 13 L22.5 19.5 L25.5 29.5 L17 23 L8.5 29.5 L11.5 19.5 L3 13 L14 13 Z"
+                stroke="#B8965A"
+                stroke-width="0.7"
+                fill="none"
+              />
+            </svg>
+            <div class="closing-seal-line"></div>
+          </div>
+          <p class="closing-names">
+            With love &amp; anticipation,<br /><em>Isabelle &amp; Alexander</em>
+          </p>
+          <p class="closing-verse">
+            Two souls, one destiny —<br />and all the evenings yet to come.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // Countdown logic (unchanged)
+        const wedding = new Date("2026-07-20T18:00:00");
+        function tick() {
+          const diff = wedding - new Date();
+          if (diff <= 0) {
+            ["cd-d", "cd-h", "cd-m", "cd-s"].forEach((id) => {
+              let el = document.getElementById(id);
+              if (el) el.textContent = "00";
+            });
+            return;
+          }
+          if (document.getElementById("cd-d"))
+            document.getElementById("cd-d").textContent = String(
+              Math.floor(diff / 86400000)
+            ).padStart(2, "0");
+          if (document.getElementById("cd-h"))
+            document.getElementById("cd-h").textContent = String(
+              Math.floor((diff % 86400000) / 3600000)
+            ).padStart(2, "0");
+          if (document.getElementById("cd-m"))
+            document.getElementById("cd-m").textContent = String(
+              Math.floor((diff % 3600000) / 60000)
+            ).padStart(2, "0");
+          if (document.getElementById("cd-s"))
+            document.getElementById("cd-s").textContent = String(
+              Math.floor((diff % 60000) / 1000)
+            ).padStart(2, "0");
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        // RSVP fetch
+        window.doRsvp = async function () {
+          const name = document.getElementById("rname").value.trim();
+          const email = document.getElementById("remail").value.trim();
+          const attendance = document.querySelector(
+            'input[name="att"]:checked'
+          ).value;
+          if (!name) {
+            document.getElementById("rname").focus();
+            return;
+          }
+          const btn = document.getElementById("rsvpBtn");
+          if (btn.disabled) return;
+          btn.disabled = true;
+          btn.textContent = "SENDING...";
+          try {
+            await fetch(
+              "https://script.google.com/macros/s/AKfycbzB3TKQXIXGs9kR9m1diSIsB2GrxsNLy_brVYPqHN5m0hiflWbbADMyCo1Je9ROuxCO/exec",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: new URLSearchParams({
+                  name,
+                  email,
+                  attendance,
+                  key: "wedding2026",
+                }),
+              }
+            );
+            document.getElementById("rsvp-form").style.display = "none";
+            document.getElementById("rsvp-ok").style.display = "block";
+          } catch (err) {
+            alert("Something went wrong. Please try again.");
+            btn.disabled = false;
+            btn.textContent = "Send My Reply";
+          }
+        };
+        const rsvpBtnEl = document.getElementById("rsvpBtn");
+        if (rsvpBtnEl) rsvpBtnEl.onclick = () => window.doRsvp();
+
+        // LETTER OPENING ANIMATION: split vertical halves
+        const openingDiv = document.getElementById("letterOpening");
+        const splitLeft = document.getElementById("splitLeft");
+        const splitRight = document.getElementById("splitRight");
+        const mainContent = document.getElementById("mainContent");
+
+        function openInvitation() {
+          if (!openingDiv) return;
+          window.scrollTo(0, 0);
+          openingDiv.classList.add("open");
+          splitLeft.classList.add("animate-out");
+          splitRight.classList.add("animate-out");
+          setTimeout(() => {
+            if (splitLeft) splitLeft.style.display = "none";
+            if (splitRight) splitRight.style.display = "none";
+            if (openingDiv) openingDiv.style.display = "none";
+            document.body.classList.remove("intro-active");
+            window.scrollTo(0, 0);
+            mainContent.classList.add("visible");
+            const observer = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+                    observer.unobserve(entry.target);
+                  }
+                });
+              },
+              { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+            );
+            document
+              .querySelectorAll(".reveal")
+              .forEach((el) => observer.observe(el));
+          }, 1800);
+        }
+
+        document.body.classList.add("intro-active");
+
+        // Click anywhere on letter-opening overlay triggers animation
+        if (openingDiv) openingDiv.addEventListener("click", openInvitation);
+      })();
+    </script>
+  </body>
+</html>
